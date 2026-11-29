@@ -355,13 +355,13 @@ jobs:
             # only the second answer is true about what glyph refused.
             {
               printf '%s\n' '::notice::glyph: dry run from refs/heads/e2e-probe: nothing is written, so the ref this release would write from was not judged'
-              printf '%s\n' '{"error":{"code":4,"message":"computed version v1.0.0 is not greater than the latest published release v1.0.0 — refusing the draft"}}'
+              printf '%s\n' '{"error":{"code":4,"message":"computed version v1.0.0 is not greater than the highest published release v1.0.0 — refusing the draft"}}'
             } > "$t/false-green.err"
             grep -qF 'nothing is written, so the ref' "$t/false-green.err" || {
               echo "::error::canary fixture lost its bait — the raw stream no longer carries the clause, so the canary proves nothing"
               return 1
             }
-            assert_says fg-accept "$t/false-green.err" 'is not greater than the latest published release' || return 1
+            assert_says fg-accept "$t/false-green.err" 'is not greater than the highest published release' || return 1
             canary "ref-clause-read-off-the-raw-stream" \
               assert_says fg-reject "$t/false-green.err" 'nothing is written, so the ref' || return 1
 
@@ -521,10 +521,12 @@ jobs:
           rm -rf "$F"; mkdir -p "$F"; cd "$F"
           git init -q -b main
           git config user.name tester
-          # GitHub's noreply address, not a personal one: since glyph#226 a
-          # credit goes live only for a LOGIN, and this address is the one
-          # place git itself carries one — the shape every fleet commit has.
-          # (i) below holds the other half, from a personal address.
+          # GitHub's noreply address, the shape every fleet commit has. Since
+          # glyph v7.0.0 nothing read out of the commit is a login (glyph's
+          # DESIGN §3, "Nothing read out of the commit itself is a login"), so
+          # this address goes live no more than (i)'s personal one and every
+          # fixture arm holds the name as prose. The live half is the walk
+          # tier's, where the API attaches the login.
           git config user.email 1+tester@users.noreply.github.com
           git config commit.gpgsign false
           run_glyph "$RUNNER_TEMP/init.out" "$RUNNER_TEMP/init.err" init --gemoji
@@ -611,7 +613,7 @@ jobs:
           assert_line b-heading-travel "$O.md" '# travel'
           assert_line b-heading-camp   "$O.md" '# camp'
           assert_absent b-no-onsen-heading "$O.md" '# travel/onsen'
-          assert_line b-travel-line "$O.md" '- :sparkles:(travel)^ add a route @tester'
+          assert_line b-travel-line "$O.md" '- :sparkles:(travel)^ add a route tester'
 
       - name: "(c) a shared-only = moves nothing: exit 1, every line none"
         if: ${{ !cancelled() }}
@@ -721,9 +723,11 @@ jobs:
           . "$ASSERT"; cd "$RUNNER_TEMP/fixture"
           O="$RUNNER_TEMP/i"; run_glyph "$O.md" "$O.err" notes --range base..br-stranger
           assert_rc i-notes 0
-          # Both halves, or it proves nothing: (b) holds `@tester` live from
-          # the fixture's noreply address; this holds the name from a personal
-          # address as plain prose, at-sign dropped — neither live nor fenced.
+          # A personal address is credited by name as plain prose, at-sign
+          # dropped — neither live nor fenced — and since glyph v7.0.0 so is
+          # the fixture's noreply address in (b). The live half, without which
+          # this proves nothing, is the walk tier's wd-travel-line: the login
+          # the API attaches.
           # `Saleh` is github.com/larrasket's display name, so a live `@Saleh`
           # pages a stranger and a fenced one still shows the stranger's
           # handle (glyph#226).
@@ -750,7 +754,7 @@ jobs:
           assert_empty_stdout j-bump "$O.json"
           assert_envelope j-bump "$O.err" 3
           assert_says j-bump-refuses "$O.err" 'refusing to version the range'
-          assert_says j-bump-remedy  "$O.err" 'rewrite it as its reason says before it lands'
+          assert_says j-bump-remedy  "$O.err" 'rewrite an unlandable commit as its reason says before it lands'
           # Folded, the target's subject — and its ^ — covers both files, so
           # camp moves with travel; travel/onsen, untouched, stays at none.
           git checkout -q br-fixup
@@ -935,7 +939,7 @@ jobs:
           O="$RUNNER_TEMP/wb4"; run_glyph "$O.json" "$O.err" release --dry-run --json --since-tag=camp/v0.0.0 --repo "$REPO"
           assert_rc wb-floor 4
           assert_envelope wb-floor-envelope "$O.err" 4
-          assert_says wb-floor-mechanism "$O.err" 'computed version camp/v0.0.1 is not greater than the latest published release camp/v'
+          assert_says wb-floor-mechanism "$O.err" 'computed version camp/v0.0.1 is not greater than the highest published release camp/v'
           assert_empty_stdout wb-floor-stdout "$O.json"
 
       - name: "(c) preview renders one verdict per touched line, and never a line the pull did not touch"
