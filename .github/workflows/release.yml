@@ -62,6 +62,7 @@ jobs:
         whole artifact.
     permissions:
       contents: write
+      pull-requests: read  # the walk reads GET /commits/{sha}/pulls and GET /pulls/{n}/commits
 
   read-back:
     needs: release
