@@ -26,3 +26,4 @@ jobs:
         (probe — never written)
     permissions:
       contents: write
+      pull-requests: read  # the walk reads GET /commits/{sha}/pulls and GET /pulls/{n}/commits
