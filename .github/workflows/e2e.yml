@@ -2,11 +2,11 @@
 # that each own one question and say what would have to break to go red. The
 # shape — one binary built from the ref under test, a kit of assertion helpers
 # with canaries, refusals read out of the JSON envelope and never off the raw
-# stream, frozen coordinates rather than moving heads — is glyph-test's
+# stream, frozen coordinates rather than moving heads — is glyph-livefire's
 # e2e-v2.yml, which this file follows deliberately: a second harness with a
 # second idea of what an assertion is would prove less than one with the same.
 #
-# What this harness adds is the one thing glyph-test cannot ask: several
+# What this harness adds is the one thing glyph-livefire cannot ask: several
 # version lines in one repository. Five are declared (haiku, curry, travel,
 # travel/onsen, camp), travel/onsen NESTED inside travel so the longest-prefix
 # rule is exercised for real, and every expected value below is a
@@ -1143,7 +1143,7 @@ jobs:
 
   # ── distribution ──────────────────────────────────────────────────────────
   # Goes red if: this repository's glyph pin sites do not all resolve to ONE
-  # version. glyph-test's e2e-v2 carries the incident history; the arm is the
+  # version. glyph-livefire's e2e-v2 carries the incident history; the arm is the
   # same one, because the drift it catches lives in the plumbing every caller
   # shares.
   distribution:
