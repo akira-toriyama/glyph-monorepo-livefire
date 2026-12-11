@@ -1,8 +1,11 @@
-# glyph-monorepo-test
+# glyph-monorepo-livefire
 
 Permanent live-fire harness for [glyph](https://github.com/akira-toriyama/glyph)'s
 monorepo support: several independently versioned Go modules in one repository,
 each with its own tag line and its own rolling draft release.
+
+This repository is not an example of adopting `[[packages]]`. For that, read
+[glyph-monorepo-usage-example](https://github.com/akira-toriyama/glyph-monorepo-usage-example).
 
 The property the harness exists to prove: a pull request that touches `haiku/`
 moves **haiku's** version and nothing else, and a squash merge never loses which
@@ -36,9 +39,22 @@ below it (one per sigil class, in `[[note.sections]]` order), and the caller's
 `install-notes` footer under a `---`. glyph rewrites everything below the
 sentinel on every push and never touches what is above it.
 
-Like [glyph-test](https://github.com/akira-toriyama/glyph-test), real pull
+Like [glyph-livefire](https://github.com/akira-toriyama/glyph-livefire), real pull
 requests, releases and tags here are fair game, and its history and tags are
 frozen coordinates once an end-to-end workflow references them.
+
+## The old name and the module paths
+
+This repository was named `glyph-monorepo-test` until 2026-12-10. GitHub
+redirects the old name here, so a pull request, run or tag cited under
+`glyph-monorepo-test` is this repository's. The five modules keep
+`github.com/akira-toriyama/glyph-monorepo-test/…` as their module path: the
+`go.mod` at every tag declares it, and `release.yml`'s `install-notes` footer
+names it. `go get` resolves that path through the redirect. Measured 2026-12-11
+with `GOPROXY=direct`: `go get github.com/akira-toriyama/glyph-monorepo-test/curry@v1.1.0`
+succeeds, and the same module under `glyph-monorepo-livefire` fails with
+`module declares its path as: github.com/akira-toriyama/glyph-monorepo-test/curry`.
+The redirect lasts only while no repository takes the old name.
 
 ## Baselining a new line
 
