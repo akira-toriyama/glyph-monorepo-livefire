@@ -117,6 +117,9 @@ jobs:
 
       - name: Build the binary under test
         working-directory: .glyph-under-test
+        # This repository's go.work lists its own modules, and glyph is none of them.
+        env:
+          GOWORK: "off"
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/bin"
