@@ -1,0 +1,34 @@
+name: probe-t-9egm
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          fetch-depth: 0
+          persist-credentials: true
+      - env:
+          EVENT_SHA: ${{ github.sha }}
+          EVENT_BASE: ${{ github.event.pull_request.base.sha }}
+          EVENT_MERGE: ${{ github.event.pull_request.merge_commit_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          git version
+          echo "action $ACTION attempt $GITHUB_RUN_ATTEMPT"
+          echo "base tip now      $(git rev-parse HEAD)"
+          echo "event base.sha    $EVENT_BASE"
+          echo "github.sha        $EVENT_SHA"
+          git fetch -q origin "$EVENT_SHA" && echo "github.sha parents $(git show -s --format=%P FETCH_HEAD); packages $(git show FETCH_HEAD:glyph.toml | grep -c '^path')"
+          echo "event merge_commit_sha $EVENT_MERGE"
+          git fetch -q origin "refs/pull/$PR/merge" && echo "merge ref now $(git rev-parse FETCH_HEAD) parents $(git show -s --format=%P FETCH_HEAD); packages $(git show FETCH_HEAD:glyph.toml | grep -c '^path')"
+          echo "head here: $(git cat-file -t "$HEAD_SHA")"
+          tree="$(git merge-tree --write-tree HEAD "$HEAD_SHA")"; echo "merge-tree $tree packages $(git show "$tree:glyph.toml" | grep -c '^path')"
