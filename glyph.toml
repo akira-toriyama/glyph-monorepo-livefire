@@ -235,3 +235,6 @@ path = "travel/onsen"
 
 [[packages]]
 path = "camp"
+
+[[packages]]
+path = "probeline"
