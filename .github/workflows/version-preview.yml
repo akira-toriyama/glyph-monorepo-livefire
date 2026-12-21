@@ -54,4 +54,6 @@ permissions:
 
 jobs:
   verdict:
-    uses: akira-toriyama/glyph/.github/workflows/pr-verdict.yml@v8.1.0
+    uses: akira-toriyama/glyph/.github/workflows/pr-verdict.yml@7b67277659284b62904d93fbfd3e85f486d23196
+    with:
+      glyph-version: v8.1.0
