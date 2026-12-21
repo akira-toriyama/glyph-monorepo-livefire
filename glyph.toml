@@ -232,6 +232,3 @@ path = "travel"
 
 [[packages]]
 path = "travel/onsen"
-
-[[packages]]
-path = "camp"
